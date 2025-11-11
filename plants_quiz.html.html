@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>من أنا؟ (تصنيف النباتات)</title>
+<style>
+    body {
+        font-family: "Cairo", sans-serif;
+        background: linear-gradient(to bottom right, #4caf50, #8bc34a);
+        color: #fff;
+        text-align: center;
+        padding: 20px;
+    }
+    .quiz-container {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 25px;
+        border-radius: 12px;
+        max-width: 650px;
+        margin: auto;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    h1 {
+        font-size: 28px;
+        margin-bottom: 15px;
+    }
+    .question {
+        font-size: 20px;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+    .answers button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 10px;
+        background-color: #fff;
+        color: #333;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 17px;
+        transition: 0.3s;
+    }
+    .answers button:hover {
+        background-color: #66bb6a;
+        color: #fff;
+    }
+    .result {
+        font-size: 22px;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+    #next-btn {
+        background-color: #ffeb3b;
+        color: #333;
+        border: none;
+        padding: 10px 20px;
+        font-size: 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+    #next-btn:hover {
+        background-color: #fdd835;
+    }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🌱 من أنا؟ (تصنيف النباتات)</h1>
+    <div id="quiz"></div>
+    <div class="result" id="result"></div>
+    <button id="next-btn" style="display:none;">التالي ➜</button>
+</div>
+
+<script>
+const quizData = [
+    {
+        question: "أنا نبات أتكاثر بالبذور داخل ثمار، فمن أكون؟",
+        answers: ["مغطاة البذور", "لا بذرية", "عارية البذور", "طحلبي"],
+        correct: 0
+    },
+    {
+        question: "أنا نبات لا أُنتج أزهارًا، وبذوري مكشوفة على المخاريط، فمن أكون؟",
+        answers: ["عارية البذور", "مغطاة البذور", "لا بذرية", "زهري"],
+        correct: 0
+    },
+    {
+        question: "أنا نبات لا أُنتج بذورًا بل أتكاثر بالأبواغ، فمن أكون؟",
+        answers: ["لا بذرية", "مغطاة البذور", "عارية البذور", "بذرية"],
+        correct: 0
+    },
+    {
+        question: "أنا نبات أُنتج أزهارًا وثمارًا تحتوي بذورًا، فمن أكون؟",
+        answers: ["مغطاة البذور", "عارية البذور", "لا بذرية", "سرخسي"],
+        correct: 0
+    },
+    {
+        question: "أنا نبات بُذري زهري، تحتوي بذرتي على فلقة واحدة، فمن أكون؟",
+        answers: ["أحادي الفلقة", "ثنائي الفلقة", "عاري البذور", "لا بُذري"],
+        correct: 0
+    },
+    {
+        question: "أنا نبات بُذري زهري، تحتوي بذرتي على فلقتين، فمن أكون؟",
+        answers: ["ثنائي الفلقة", "أحادي الفلقة", "عاري البذور", "لا بُذري"],
+        correct: 0
+    },
+    {
+        question: "بذوري توجد داخل مخاريط خشبية، فمن أكون؟",
+        answers: ["الصنوبر", "القمح", "الفول", "الطحلب"],
+        correct: 0
+    },
+    {
+        question: "ليس لي أزهار ولا بذور، أتكاثر بالأبواغ، فمن أكون؟",
+        answers: ["الحزازيات", "القمح", "الصنوبر", "الفاصوليا"],
+        correct: 0
+    },
+    {
+        question: "أنا نبات مغطى البذور أحادي الفلقة، جذوري ليفية وأوراقي متوازية التعرق، فمن أكون؟",
+        answers: ["القمح", "الفول", "الصنوبر", "الطحلب"],
+        correct: 0
+    },
+    {
+        question: "أنا نبات مغطى البذور ثنائي الفلقة، جذوري وتدية وأوراقي شبكية التعرق، فمن أكون؟",
+        answers: ["الفول", "النخيل", "القمح", "السرخس"],
+        correct: 0
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const quizEl = document.getElementById("quiz");
+const resultEl = document.getElementById("result");
+const nextBtn = document.getElementById("next-btn");
+
+function loadQuestion() {
+    resultEl.textContent = "";
+    nextBtn.style.display = "none";
+    const q = quizData[currentQuestion];
+    quizEl.innerHTML = `
+        <div class="question">${currentQuestion + 1}. ${q.question}</div>
+        <div class="answers">
+            ${q.answers.map((a, i) => `<button onclick="selectAnswer(${i})">${a}</button>`).join("")}
+        </div>
+    `;
+}
+
+function selectAnswer(index) {
+    const q = quizData[currentQuestion];
+    if (index === q.correct) {
+        score++;
+        resultEl.textContent = "✅ إجابة صحيحة!";
+    } else {
+        resultEl.textContent = "❌ إجابة خاطئة!";
+    }
+    nextBtn.style.display = "inline-block";
+}
+
+nextBtn.addEventListener("click", () => {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+    } else {
+        showFinalResult();
+    }
+});
+
+function showFinalResult() {
+    quizEl.innerHTML = "";
+    resultEl.innerHTML = `🎉 انتهت المسابقة! <br> نتيجتك: ${score} من ${quizData.length}`;
+    nextBtn.style.display = "none";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
